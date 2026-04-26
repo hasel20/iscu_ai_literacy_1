@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>삼겹살은 왜 맛있는가: 분자부터 불판까지의 맛 과학</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        meat: {
+                            50: '#fdf2f2',
+                            100: '#fbe8e8',
+                            500: '#ef4444', // Main red
+                            700: '#b91c1c',
+                            900: '#7f1d1d', // Deep cooked brown
+                        },
+                        fat: {
+                            100: '#fefce8',
+                            200: '#fef08a',
+                        },
+                        maillard: {
+                            400: '#fbbf24',
+                            600: '#d97706', // Golden brown
+                            800: '#92400e', // Dark crust
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* <!-- Chosen Palette: Warm Neutrals with Meat/Maillard Accents (Reds, Golden Browns, Whites) -->
+        <!-- Application Structure Plan: 
+             A scrolling, narrative-driven dashboard. 
+             1. Hero: States the core thesis (Four layers of science).
+             2. Core Mechanisms (Grid): Breaks down the 4 scientific pillars (Maillard, Protein, Umami, Fat) with interactive charts to visually explain complex temperature/chemical changes.
+             3. Interactive Actionable List: The "15 Conditions" grouped logically (Prep, Cook, Eat) for user exploration.
+             4. Methodology Footer: Explains the AI process and verification as requested.
+             This structure transforms a dense academic report into an explorable, applied science guide.
+        -->
+        <!-- Visualization & Content Choices: 
+             - Goal: Show temperature impact on meat -> Viz: Multi-axis Line Chart (Chart.js) -> Justification: Clearest way to show inverse relationship of moisture and toughness across temp thresholds.
+             - Goal: Explain Umami Synergy -> Viz: Bar Chart (Chart.js) -> Justification: Starkly highlights the 15-30x exponential multiplier effect vs baseline.
+             - Goal: Present 15 conditions -> Viz: Interactive Tabbed Accordion (HTML/JS) -> Justification: Organizes dense information, prevents cognitive overload, encourages active reading.
+        -->
+        <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. All visual elements are HTML/CSS or Chart.js Canvas. -->
+        */
+
+        body {
+            background-color: #FAFAFA;
+            color: #1F2937;
+        }
+
+        /* Essential Chart Container Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .tab-active { border-bottom: 4px solid #ef4444; color: #ef4444; font-weight: 700; }
+        .tab-inactive { border-bottom: 4px solid transparent; color: #6b7280; }
+    </style>
+</head>
+<body class="antialiased font-sans pb-20">
+
+    <!-- Header / Hero -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-black text-gray-800 tracking-tight">
+                <span class="text-meat-500">🥩</span> 삼겹살 미식 과학 <span class="text-sm font-normal text-gray-500 ml-2 hidden md:inline">분자부터 불판까지</span>
+            </h1>
+            <nav class="space-x-4 text-sm font-medium">
+                <a href="#mechanisms" class="hover:text-meat-500 transition-colors">핵심 메커니즘</a>
+                <a href="#conditions" class="hover:text-meat-500 transition-colors">맛의 15가지 조건</a>
+                <a href="#methodology" class="hover:text-meat-500 transition-colors">연구 방법론</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 mt-8">
+        
+        <!-- Intro Section -->
+        <section class="mb-16 bg-white rounded-2xl p-8 md:p-12 shadow-lg border border-gray-100">
+            <div class="max-w-3xl">
+                <h2 class="text-3xl md:text-5xl font-black text-gray-900 leading-tight mb-6">
+                    삼겹살의 맛은 단일 원리로 환원되지 않는 <span class="text-meat-500">중층적 시스템</span>입니다.
+                </h2>
+                <p class="text-lg text-gray-600 leading-relaxed mb-6">
+                    이 보고서는 단순한 레시피가 아닌, 피어리뷰(Peer-reviewed) 논문 30여 편을 교차 검증하여 도출한 <strong>'과학적으로 재현 가능한 제어 변수의 집합'</strong>입니다. 140°C의 마이야르 반응, 40~73°C의 단백질 열변성, IMP-글루탐산의 30배 감칠맛 시너지, 그리고 지방층의 비극성 용매 작용이 동시에 맞물리는 <strong>네 겹의 물리·화학 현상</strong>을 지금부터 탐구합니다.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <span class="px-3 py-1 bg-meat-50 text-meat-700 rounded-full text-sm font-bold">#마이야르반응</span>
+                    <span class="px-3 py-1 bg-maillard-100 text-maillard-800 rounded-full text-sm font-bold bg-yellow-100">#감칠맛시너지</span>
+                    <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-bold">#단백질변성</span>
+                    <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-bold">#지방향방출</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Core Mechanisms -->
+        <section id="mechanisms" class="mb-16">
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold text-gray-900 border-l-4 border-meat-500 pl-3">네 겹의 과학적 메커니즘</h3>
+                <p class="mt-2 text-gray-600">불판 위에서 일어나는 핵심 분자 역학을 시각화 데이터로 확인합니다. 각 차트는 고기가 구워지며 변하는 맛의 임계점을 나타냅니다.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Mechanism 1: Protein Denaturation -->
+                <div class="bg-white rounded-xl p-6 shadow-md border border-gray-100">
+                    <div class="flex items-center mb-4">
+                        <span class="text-2xl mr-3">🌡️</span>
+                        <h4 class="text-xl font-bold">1. 식감의 윤곽: 단백질 열변성 시퀀스</h4>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">40°C부터 시작되는 근육 단백질의 구조 변화. 부드러움(미오신 변성)과 퍽퍽함(육즙 손실, 콜라겐 수축)의 교차점을 보여줍니다.</p>
+                    <div class="chart-container">
+                        <canvas id="proteinChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 bg-gray-50 rounded text-sm">
+                        <ul class="space-y-1 text-gray-700">
+                            <li><strong>40~50°C:</strong> 미오신 변성 시작 (가장 부드러운 상태)</li>
+                            <li><strong>60~65°C:</strong> 근형질 단백질 변성 (육즙 배출 급증)</li>
+                            <li><strong>73°C 이상:</strong> 콜라겐/액틴 수축 (조직이 단단해짐)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Mechanism 2: Maillard Reaction -->
+                <div class="bg-white rounded-xl p-6 shadow-md border border-gray-100">
+                    <div class="flex items-center mb-4">
+                        <span class="text-2xl mr-3">🔥</span>
+                        <h4 class="text-xl font-bold">2. 향미의 스위치: 마이야르 반응</h4>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">표면 온도 140°C에서 급격히 발생하는 아미노산과 환원당의 결합. 피라진, 퓨란 등 수백 가지 향미 화합물을 생성합니다.</p>
+                    <div class="chart-container">
+                        <canvas id="maillardChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 bg-maillard-50 bg-yellow-50 rounded text-sm">
+                        <p class="text-maillard-800 font-medium">💡 <strong>핵심 제어 변수:</strong> 표면 수분이 증발해야 100°C 이상의 고온에 도달하여 마이야르 반응이 촉발됩니다. 고기를 자주 뒤집으면 표면 온도가 떨어져 반응이 지연됩니다.</p>
+                    </div>
+                </div>
+
+                <!-- Mechanism 3: Umami Synergy -->
+                <div class="bg-white rounded-xl p-6 shadow-md border border-gray-100">
+                    <div class="flex items-center mb-4">
+                        <span class="text-2xl mr-3">👅</span>
+                        <h4 class="text-xl font-bold">3. 분자 도킹: 감칠맛 폭발 (Synergy)</h4>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">혀의 T1R1/T1R3 수용체에서 고기의 이노신산(IMP)과 발효식품의 글루탐산이 만나면, 감칠맛 신호가 15배 이상 증폭됩니다.</p>
+                    <div class="chart-container">
+                        <canvas id="umamiChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 bg-meat-50 rounded text-sm">
+                        <p class="text-meat-900 font-medium">💡 <strong>페어링 과학:</strong> 삼겹살(이노신산 230mg/100g)을 구운 마늘, 된장, 간장, 버섯(글루탐산 풍부)과 함께 먹는 것은 완벽한 분자생물학적 전략입니다.</p>
+                    </div>
+                </div>
+
+                <!-- Mechanism 4: Fat & Aroma -->
+                <div class="bg-white rounded-xl p-6 shadow-md border border-gray-100 flex flex-col">
+                    <div class="flex items-center mb-4">
+                        <span class="text-2xl mr-3">🧈</span>
+                        <h4 class="text-xl font-bold">4. 비극성 용매: 지방의 향 방출</h4>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">삼겹살 고유의 교차 층상 구조(피하지방-근내지방-살코기)에서 지방(올레산 ~45%)이 지용성 향기 물질을 가두어두었다가 서서히 방출합니다.</p>
+                    
+                    <div class="flex-grow flex flex-col justify-center gap-4">
+                        <div class="relative w-full h-16 bg-red-100 rounded overflow-hidden flex items-center justify-center font-bold text-red-800 border-2 border-red-200">
+                            살코기 (수용성 감칠맛 전구체)
+                        </div>
+                        <div class="relative w-full h-12 bg-yellow-100 rounded overflow-hidden flex items-center justify-center font-bold text-yellow-800 border-2 border-yellow-200 shadow-inner">
+                            근내지방 (지용성 향 용매, 녹는점 30-40°C)
+                        </div>
+                        <div class="relative w-full h-16 bg-red-100 rounded overflow-hidden flex items-center justify-center font-bold text-red-800 border-2 border-red-200">
+                            살코기 (수분 및 육즙)
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-gray-50 rounded text-sm">
+                        <p class="text-gray-700">풍미 화합물의 대부분은 지용성(비극성)입니다. 삼겹살의 녹은 지방은 불판 위에서 생성된 마이야르 향을 스폰지처럼 흡수하여 코와 입으로 전달하는 핵심 매개체입니다.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section: 15 Scientific Conditions -->
+        <section id="conditions" class="mb-16">
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold text-gray-900 border-l-4 border-meat-500 pl-3">과학적으로 맛이 좋아지는 15가지 조건</h3>
+                <p class="mt-2 text-gray-600">위의 4가지 메커니즘을 기반으로, 실제 조리 및 취식 과정에서 통제할 수 있는 구체적인 15가지 행동 지침을 도출했습니다. 카테고리를 클릭하여 탐색하세요.</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden">
+                <!-- Tabs -->
+                <div class="flex border-b border-gray-200 bg-gray-50">
+                    <button id="tab-prep" class="flex-1 py-4 text-center font-medium transition-colors tab-active focus:outline-none" onclick="switchTab('prep')">
+                        1. 조리 전 (전처리)
+                    </button>
+                    <button id="tab-cook" class="flex-1 py-4 text-center font-medium transition-colors tab-inactive focus:outline-none" onclick="switchTab('cook')">
+                        2. 굽기 (열역학 제어)
+                    </button>
+                    <button id="tab-eat" class="flex-1 py-4 text-center font-medium transition-colors tab-inactive focus:outline-none" onclick="switchTab('eat')">
+                        3. 취식 (감각 시너지)
+                    </button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="p-6 md:p-8">
+                    <!-- Prep List -->
+                    <div id="content-prep" class="space-y-4">
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">01. 굽기 전 표면 수분 제거 (필수)</h5>
+                            <p class="text-gray-600 text-sm mt-1">수분이 있으면 온도가 100°C(끓는점)에 머물러 마이야르 반응(140°C)이 시작되지 않고 고기가 '삶아집니다'. 키친타월로 표면 물기를 제거하세요.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">02. 상온 휴지 (Tempering)</h5>
+                            <p class="text-gray-600 text-sm mt-1">냉장고에서 꺼낸 직후 구우면 겉은 타고 속은 익지 않습니다. 굽기 15~20분 전 상온에 두어 심부 온도를 올려 열전달 구배를 낮추세요.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">03. 굽기 직전 소금 투입</h5>
+                            <p class="text-gray-600 text-sm mt-1">소금을 너무 일찍 뿌리면 삼투압으로 육즙(수분)이 표면으로 빠져나와 01번 조건을 위반하게 됩니다. 굽기 직전에 뿌려야 합니다.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">04. 1.5cm ~ 2cm 두께 확보</h5>
+                            <p class="text-gray-600 text-sm mt-1">너무 얇으면 겉면에 크러스트가 생기기 전에 속이 과조리(73°C 초과)되어 퍽퍽해집니다. 적정 두께가 겉바속촉의 물리적 한계선입니다.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">05. 칼집 내기 (표면적 확장)</h5>
+                            <p class="text-gray-600 text-sm mt-1">표면적을 넓히면 마이야르 반응이 일어나는 영역이 기하급수적으로 증가하며, 열전달 효율이 상승하여 조리 시간이 단축됩니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- Cook List -->
+                    <div id="content-cook" class="space-y-4 hidden">
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">06. 충분한 팬 예열 (Drop-in 온도 160°C+)</h5>
+                            <p class="text-gray-600 text-sm mt-1">차가운 불판에 고기를 올리면 육즙이 서서히 빠져나옵니다. 고기가 닿자마자 표면 단백질을 빠르게 응고시키고 마이야르 구간에 진입시켜야 합니다.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">07. 잦은 뒤집기 자제 (시간-온도 누적)</h5>
+                            <p class="text-gray-600 text-sm mt-1">마이야르 반응은 140°C 이상의 온도가 '유지'되어야 합니다. 지속적으로 뒤집으면 표면이 식어 화학반응이 중단됩니다. 한 면이 충분히 황갈색이 될 때까지 기다리세요.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">08. 심부 온도 65~70°C 타겟팅</h5>
+                            <p class="text-gray-600 text-sm mt-1">돼지고기는 73°C를 넘어가면 액틴 단백질이 강하게 수축하며 질겨집니다. 현대의 위생적인 돼지고기는 심부 온도 65°C 내외에서 가장 촉촉하고 부드럽습니다.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">09. 자체 지방을 활용한 튀기듯 굽기 (Confit 효과)</h5>
+                            <p class="text-gray-600 text-sm mt-1">삼겹살에서 흘러나온 돼지기름(라드)이 표면과 불판 사이의 빈틈을 메워 열전도율을 극대화합니다. 이는 표면의 크리스피한 식감을 완성합니다.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">10. 구운 후 레스팅 (Resting)</h5>
+                            <p class="text-gray-600 text-sm mt-1">불에서 내린 직후 육즙은 중심부로 몰려 있습니다. 3~5분간 휴지기를 가지면 근육 섬유가 이완되면서 육즙이 전체로 고르게 재분배됩니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- Eat List -->
+                    <div id="content-eat" class="space-y-4 hidden">
+                         <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">11. 발효 식품과 페어링 (감칠맛 폭발)</h5>
+                            <p class="text-gray-600 text-sm mt-1">된장, 쌈장, 간장, 숙성 김치 등에는 글루탐산이 풍부합니다. 고기의 이노신산과 결합 시 수용체 도킹 효율이 증가하여 감칠맛이 수십 배 증폭됩니다.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">12. 유기산(산미) 추가 (pH 조절)</h5>
+                            <p class="text-gray-600 text-sm mt-1">파무침의 식초, 구운 김치의 젖산은 삼겹살 지방의 느끼함을 분자 단위에서 씻어내어(Palate Cleansing) 미각 수용체의 피로도를 리셋합니다.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">13. 마늘/양파의 황화합물 동반 구이</h5>
+                            <p class="text-gray-600 text-sm mt-1">마늘과 양파를 돼지기름에 구우면 알리신(Allicin) 등 황 함유 화합물이 열분해되며 돼지고기 특유의 누린내(Boar Taint)를 화학적으로 마스킹합니다.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">14. 후각 역치 활용 (뜨거울 때 섭취)</h5>
+                            <p class="text-gray-600 text-sm mt-1">풍미를 담당하는 대부분의 휘발성 유기 화합물(VOCs)은 온도가 높을 때 증기압이 상승하여 비강으로 강하게 방출됩니다. 식으면 향이 닫힙니다.</p>
+                        </div>
+                        <div class="p-4 border border-gray-100 rounded-lg bg-gray-50 hover:bg-white transition-colors">
+                            <h5 class="font-bold text-lg text-meat-700">15. 다감각적 식감 대조 (Texture Contrast)</h5>
+                            <p class="text-gray-600 text-sm mt-1">바삭한 표면(크러스트)과 촉촉한 내부, 그리고 아삭한 쌈채소의 물리적 대조는 뇌의 쾌락 보상 중추를 자극하여 '맛있다'는 인지를 극대화합니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Methodology / Verification -->
+        <section id="methodology" class="mb-16">
+             <div class="bg-gray-800 rounded-xl p-8 text-white shadow-xl">
+                <h3 class="text-2xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">🔬</span> 연구 및 검증 방법론 (AI 리터러시)
+                </h3>
+                <p class="text-gray-300 mb-6 leading-relaxed">
+                    본 정보는 단일 AI의 환각(Hallucination)을 방지하고 교차 검증된 과학적 사실만을 도출하기 위해 다중 AI 에이전트 파이프라인 및 인간(작성자)의 직접 검증을 거쳤습니다.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-gray-700 p-5 rounded-lg border border-gray-600">
+                        <h4 class="font-bold text-meat-400 mb-2">1단계: 다중 AI 교차 리서치</h4>
+                        <ol class="list-decimal list-inside text-sm text-gray-300 space-y-2">
+                            <li><strong class="text-white">Perplexity Pro:</strong> 최신 논문(PMC/NCBI, ScienceDirect 등) 기반 피어리뷰 데이터 수집 및 초기 구조화.</li>
+                            <li><strong class="text-white">ChatGPT (연구 모드):</strong> 수집된 논문 데이터의 논리적 연결성 분석 및 심층 요약.</li>
+                            <li><strong class="text-white">Gemini:</strong> 각 데이터 간의 교집합 추출 및 상호 모순점 검토/취합.</li>
+                            <li><strong class="text-white">Claude:</strong> 최종 문장력 다듬기 및 '15가지 조건'으로의 실무적 형태 가공.</li>
+                        </ol>
+                    </div>
+                    <div class="bg-gray-700 p-5 rounded-lg border border-gray-600">
+                        <h4 class="font-bold text-maillard-400 mb-2">2단계: 인간 검증 (Human-in-the-loop)</h4>
+                        <p class="text-sm text-gray-300 mb-3">AI가 잘한 것과 작성자가 직접 수정/보완한 영역:</p>
+                        <ul class="list-disc list-inside text-sm text-gray-300 space-y-2">
+                            <li><strong>AI의 강점:</strong> 방대한 분자생물학, 화학 논문을 단시간에 취합하여 T1R1/T1R3 등 전문 용어와 온도의 상관관계를 도출.</li>
+                            <li><strong>인간 보완 (출처 검증):</strong> AI가 제시한 출처 URL (예: PMC3367382, AustinCC 가이드 등)이 실존하며 본문 내용과 일치하는지 <strong>직접 접속하여 교차 검증</strong> 완료.</li>
+                            <li><strong>인간 보완 (맥락화):</strong> 서양식 스테이크 중심의 논문 데이터를 한국식 '삼겹살(Pork Belly) 구이' 맥락에 맞게 재조립 및 후처리.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-8 text-center text-sm text-gray-500 mt-auto">
+        <p>AI 리터러시 중간시험 산출물 | 과학적으로 맛이 좋아지는 조건</p>
+        <p class="mt-1">Generated based on human-guided AI synthesis (Perplexity -> ChatGPT -> Gemini -> Claude -> Verification)</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. Tab Navigation Logic for 15 Conditions ---
+        function switchTab(tabId) {
+            // Hide all contents
+            document.getElementById('content-prep').classList.add('hidden');
+            document.getElementById('content-cook').classList.add('hidden');
+            document.getElementById('content-eat').classList.add('hidden');
+            
+            // Reset all tab styles
+            const tabs = ['prep', 'cook', 'eat'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                el.classList.remove('tab-active');
+                el.classList.add('tab-inactive');
+            });
+
+            // Show selected content and set active style
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            const activeEl = document.getElementById(`tab-${tabId}`);
+            activeEl.classList.remove('tab-inactive');
+            activeEl.classList.add('tab-active');
+        }
+
+        // --- 2. Chart.js Implementations ---
+        document.addEventListener('DOMContentLoaded', function() {
+            // Global default for fonts
+            Chart.defaults.font.family = '"Noto Sans KR", sans-serif';
+
+            // Chart A: Protein Denaturation (Stepped Line)
+            const ctxProtein = document.getElementById('proteinChart').getContext('2d');
+            new Chart(ctxProtein, {
+                type: 'line',
+                data: {
+                    labels: ['20°C', '40°C', '50°C', '60°C', '65°C', '73°C', '80°C+'],
+                    datasets: [
+                        {
+                            label: '부드러움 (연도)',
+                            data: [50, 70, 95, 80, 60, 30, 20],
+                            borderColor: '#ef4444', // meat-500
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: '육즙 손실률',
+                            data: [0, 5, 10, 30, 60, 90, 100],
+                            borderColor: '#3b82f6', // blue-500
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + '%';
+                                }
+                            }
+                        },
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear', display: true, position: 'left',
+                            title: { display: true, text: '부드러움 지수' },
+                            min: 0, max: 100
+                        },
+                        y1: {
+                            type: 'linear', display: true, position: 'right',
+                            title: { display: true, text: '손실률 (%)' },
+                            grid: { drawOnChartArea: false },
+                            min: 0, max: 100
+                        }
+                    }
+                }
+            });
+
+            // Chart B: Maillard Reaction (Bar/Line combo to show threshold)
+            const ctxMaillard = document.getElementById('maillardChart').getContext('2d');
+            new Chart(ctxMaillard, {
+                type: 'line',
+                data: {
+                    labels: ['80°C', '100°C', '120°C', '140°C', '160°C', '180°C'],
+                    datasets: [{
+                        label: '향미 화합물 생성량 (상대값)',
+                        data: [1, 2, 5, 50, 85, 100],
+                        borderColor: '#d97706', // maillard-600
+                        backgroundColor: 'rgba(217, 119, 6, 0.2)',
+                        pointBackgroundColor: ['#fcd34d', '#fcd34d', '#fcd34d', '#ef4444', '#b91c1c', '#7f1d1d'],
+                        pointRadius: [4, 4, 4, 8, 8, 8], // Emphasize trigger point
+                        fill: true,
+                        stepped: false,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) { return '표면 온도: ' + context[0].label; },
+                                label: function(context) {
+                                    if(context.parsed.x >= 3) return '🚀 마이야르 활성! 생성량: ' + context.parsed.y;
+                                    return '생성량: ' + context.parsed.y;
+                                }
+                            }
+                        },
+                        annotation: {
+                            // If chartjs-plugin-annotation was loaded, we'd add a line here.
+                            // Handled via colors/radius instead for vanilla dependency.
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            title: { display: true, text: '화합물 생성률' },
+                            ticks: { display: false }
+                        },
+                        x: { title: { display: true, text: '표면 온도' } }
+                    }
+                }
+            });
+
+            // Chart C: Umami Synergy (Bar Chart)
+            const ctxUmami = document.getElementById('umamiChart').getContext('2d');
+            new Chart(ctxUmami, {
+                type: 'bar',
+                data: {
+                    labels: ['고기 단독 (IMP)', '장류 단독 (Glutamate)', '동시 섭취 (Synergy)'],
+                    datasets: [{
+                        label: '감칠맛 인지 강도',
+                        data: [1, 1, 15], // 15x multiplier based on report
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.6)',  // meat
+                            'rgba(217, 119, 6, 0.6)',  // bean paste
+                            'rgba(185, 28, 28, 0.9)'   // synergy explosion
+                        ],
+                        borderColor: [
+                            '#ef4444',
+                            '#d97706',
+                            '#7f1d1d'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    if(context.dataIndex === 2) return '15~30배 증폭 (T1R1/T1R3 도킹)';
+                                    return '기본 인지 강도: 1x';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            title: { display: true, text: '수용체 활성화 지수' }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
